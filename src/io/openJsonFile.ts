@@ -1,5 +1,12 @@
-export const openJsonFile = async <T = unknown>(): Promise<T | null> => {
-	// Modern browsers
+export type OpenResult<T> = {
+	data: T
+	handle: FileSystemFileHandle | null
+}
+
+export const openJsonFile = async <
+	T = unknown,
+>(): Promise<OpenResult<T> | null> => {
+	// Modern browsers (Chromium)
 	if ("showOpenFilePicker" in window) {
 		const [handle] = await (window as any).showOpenFilePicker({
 			types: [
@@ -14,7 +21,10 @@ export const openJsonFile = async <T = unknown>(): Promise<T | null> => {
 		const file = await handle.getFile()
 		const text = await file.text()
 
-		return JSON.parse(text) as T
+		return {
+			data: JSON.parse(text) as T,
+			handle,
+		}
 	}
 
 	// Fallback (Firefox/Safari)
@@ -27,7 +37,12 @@ export const openJsonFile = async <T = unknown>(): Promise<T | null> => {
 			const file = input.files?.[0]
 			if (!file) return resolve(null)
 
-			file.text().then((text) => resolve(JSON.parse(text)))
+			file.text().then((text) =>
+				resolve({
+					data: JSON.parse(text) as T,
+					handle: null,
+				}),
+			)
 		}
 
 		input.click()

@@ -49,9 +49,17 @@ interface Props {
 	hexMap: Map<string, Hex>
 	setHexMap: Dispatch<SetStateAction<Map<string, Hex>>>
 	activeLayer: number | null
+	fileHandle: FileSystemFileHandle | null
+	setFileHandle: (handle: FileSystemFileHandle | null) => void
 }
 
-export const SVGMap = ({ hexMap, setHexMap, activeLayer }: Props) => {
+export const SVGMap = ({
+	hexMap,
+	setHexMap,
+	activeLayer,
+	fileHandle,
+	setFileHandle,
+}: Props) => {
 	const svgRef = useRef<SVGSVGElement>(null)
 	const cameraRef = useRef<SVGGElement>(null)
 	const [debugPoint, setDebugPoint] = useState<Point | null>(null)
@@ -100,6 +108,10 @@ export const SVGMap = ({ hexMap, setHexMap, activeLayer }: Props) => {
 
 			setSelectedHex(null)
 		},
+
+		setHexMap,
+		fileHandle,
+		setFileHandle,
 	})
 
 	const onClick = (e: React.PointerEvent<SVGSVGElement>) => {

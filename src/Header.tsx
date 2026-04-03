@@ -4,9 +4,10 @@ import { Modal } from "./Modal"
 import { ModeSwitchButton } from "./ModeSwitchButton"
 import { serializeHexes } from "./io/serializeHexes"
 import type { Hex } from "./types/Hex"
-import { openJsonFile } from "./io/openJsonFile"
-import { saveAsJsonFile, saveJsonFile } from "./io/saveJsonFile"
+import { saveJsonFile } from "./io/saveJsonFile"
+import { saveAsJsonFile } from "./io/saveAsJsonFile"
 import { DEFAULT_FILE_NAME } from "./constants"
+import { useImportMap } from "./hooks/useImportMap"
 
 const Wrapper = styled.header`
 	position: sticky;
@@ -43,20 +44,20 @@ interface Props {
 	toggleTheme: () => void
 	hexMap: Map<string, Hex>
 	setHexMap: Dispatch<SetStateAction<Map<string, Hex>>>
+	saveHandle: FileSystemFileHandle | null
+	setSaveHandle: (handle: FileSystemFileHandle | null) => void
 }
 
-export const Header = ({ toggleTheme, hexMap, setHexMap }: Props) => {
+export const Header = ({
+	toggleTheme,
+	hexMap,
+	setHexMap,
+	saveHandle,
+	setSaveHandle,
+}: Props) => {
 	const [resetModalOpen, setResetModalOpen] = useState(false)
 
-	const handleImport = async () => {
-		const data = await openJsonFile<{ hexes: Hex[] }>()
-		if (!data) return
-
-		const map = new Map<string, Hex>()
-		data.hexes.forEach((h) => map.set(`${h.x},${h.y},${h.layer}`, h))
-
-		setHexMap(map)
-	}
+	const importMap = useImportMap(setHexMap, setSaveHandle)
 
 	return (
 		<>
@@ -64,24 +65,32 @@ export const Header = ({ toggleTheme, hexMap, setHexMap }: Props) => {
 				<Title>HexGrid</Title>
 				<Right>
 					<Text onClick={() => setResetModalOpen(true)}>Tilbakestill</Text>
-					<Button onClick={() => saveJsonFile(serializeHexes(hexMap))}>
+					<Button
+						onClick={async () => {
+							const newHandle = await saveJsonFile(
+								serializeHexes(hexMap),
+								saveHandle,
+							)
+							if (newHandle) setSaveHandle(newHandle)
+						}}
+					>
 						Lagre
 					</Button>
 					<Button
-						onClick={
-							async () =>
-								await saveAsJsonFile(
-									serializeHexes(hexMap),
-									DEFAULT_FILE_NAME,
-								)
+						onClick={async () => {
+							const newHandle = await saveAsJsonFile(
+								serializeHexes(hexMap),
+								DEFAULT_FILE_NAME,
+							)
 							/**
 							 * Kan sende inn filnavnet brukeren importerte her. Hvis brukeren ikke har importert, men har endret filnavnet i headeren, kan vi også konvertere det til en trygg streng og slenge på .json på slutten. Ellers brukes default, som er 'Hex-kart.json'.
 							 */
-						}
+							if (newHandle) setSaveHandle(newHandle)
+						}}
 					>
 						Lagre som
 					</Button>
-					<Button onClick={handleImport}>Åpne</Button>
+					<Button onClick={importMap}>Åpne</Button>
 					<ModeSwitchButton mode="dark" toggleTheme={toggleTheme} />
 				</Right>
 			</Wrapper>

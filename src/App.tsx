@@ -34,8 +34,11 @@ export function App() {
 	const [theme, setTheme] = useState("light")
 	const [hexMap, setHexMap] = useState<Map<string, Hex>>(initialHexes)
 	const [mapChangeIndex, bumpMapChangeIndex] = useReducer((v) => v + 1, 0)
+	const [saveHandle, setSaveHandle] = useState<FileSystemFileHandle | null>(
+		null,
+	)
 
-	useAutosave(mapChangeIndex, () => serializeHexes(hexMap), 1500)
+	useAutosave(mapChangeIndex, () => serializeHexes(hexMap), saveHandle, 1500)
 
 	const setHexMapAndIncrementIndex = (
 		arg: SetStateAction<Map<string, Hex>>,
@@ -52,12 +55,16 @@ export function App() {
 				}
 				hexMap={hexMap}
 				setHexMap={setHexMap}
+				saveHandle={saveHandle}
+				setSaveHandle={setSaveHandle}
 			/>
 			<Main>
 				<SVGMap
 					hexMap={hexMap}
 					setHexMap={setHexMapAndIncrementIndex}
 					activeLayer={0}
+					fileHandle={saveHandle}
+					setFileHandle={setSaveHandle}
 				/>
 			</Main>
 		</Wrapper>

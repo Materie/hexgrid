@@ -1,12 +1,17 @@
 import { useEffect } from "react"
-import { saveJsonFile, saveAsJsonFile } from "../saveJsonFile"
-import { openJsonFile } from "../openJsonFile"
+import { saveJsonFile } from "../saveJsonFile"
+import { useImportMap } from "../../hooks/useImportMap"
+import type { Hex } from "../../types/Hex"
+import { saveAsJsonFile } from "../saveAsJsonFile"
 
 type Options = {
 	getSaveData: () => unknown
 	onImport: (data: any) => void
 	onClearSelection: () => void
 	onDeleteSelection: () => void
+	setHexMap: React.Dispatch<React.SetStateAction<Map<string, Hex>>>
+	fileHandle: FileSystemFileHandle | null
+	setFileHandle: (handle: FileSystemFileHandle | null) => void
 }
 
 export const useEditorShortcuts = ({
@@ -14,7 +19,12 @@ export const useEditorShortcuts = ({
 	onImport,
 	onClearSelection,
 	onDeleteSelection,
+	setHexMap,
+	fileHandle,
+	setFileHandle,
 }: Options) => {
+	const importMap = useImportMap(setHexMap, setFileHandle)
+
 	useEffect(() => {
 		const onKeyDown = async (e: KeyboardEvent) => {
 			const ctrl = e.ctrlKey || e.metaKey // mac support
@@ -26,9 +36,11 @@ export const useEditorShortcuts = ({
 				e.preventDefault()
 
 				if (e.shiftKey) {
-					await saveAsJsonFile(getSaveData(), "map.json")
+					const newHandle = await saveAsJsonFile(getSaveData(), "map.json")
+					if (newHandle) setFileHandle(newHandle)
 				} else {
-					await saveJsonFile(getSaveData())
+					const newHandle = await saveJsonFile(getSaveData(), fileHandle)
+					if (newHandle) setFileHandle(newHandle)
 				}
 				return
 			}
@@ -39,8 +51,7 @@ export const useEditorShortcuts = ({
 			if (ctrl && e.key === "o") {
 				e.preventDefault()
 
-				const data = await openJsonFile()
-				if (data) onImport(data)
+				importMap()
 				return
 			}
 
@@ -63,5 +74,13 @@ export const useEditorShortcuts = ({
 
 		window.addEventListener("keydown", onKeyDown)
 		return () => window.removeEventListener("keydown", onKeyDown)
-	}, [getSaveData, onImport, onClearSelection, onDeleteSelection])
+	}, [
+		getSaveData,
+		onImport,
+		onClearSelection,
+		onDeleteSelection,
+		fileHandle,
+		setFileHandle,
+		importMap,
+	])
 }
