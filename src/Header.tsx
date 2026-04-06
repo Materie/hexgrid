@@ -8,6 +8,7 @@ import { saveJsonFile } from "./io/saveJsonFile"
 import { saveAsJsonFile } from "./io/saveAsJsonFile"
 import { DEFAULT_FILE_NAME } from "./constants"
 import { useImportMap } from "./hooks/useImportMap"
+import { initialHexes } from "./App"
 
 const Wrapper = styled.header`
 	position: sticky;
@@ -44,6 +45,7 @@ interface Props {
 	toggleTheme: () => void
 	hexMap: Map<string, Hex>
 	setHexMap: Dispatch<SetStateAction<Map<string, Hex>>>
+	setSelectedHex: Dispatch<SetStateAction<Hex | null>>
 	saveHandle: FileSystemFileHandle | null
 	setSaveHandle: (handle: FileSystemFileHandle | null) => void
 }
@@ -52,12 +54,20 @@ export const Header = ({
 	toggleTheme,
 	hexMap,
 	setHexMap,
+	setSelectedHex,
 	saveHandle,
 	setSaveHandle,
 }: Props) => {
 	const [resetModalOpen, setResetModalOpen] = useState(false)
 
 	const importMap = useImportMap(setHexMap, setSaveHandle)
+
+	const resetMap = () => {
+		setSaveHandle(null)
+		setHexMap(new Map(initialHexes))
+		setSelectedHex(null)
+		setResetModalOpen(false)
+	}
 
 	return (
 		<>
@@ -100,7 +110,7 @@ export const Header = ({
 				shouldCloseOnOverlayClick
 				onRequestClose={() => setResetModalOpen(false)}
 			>
-				<button onClick={() => setResetModalOpen(false)}>Lukk</button>
+				<button onClick={resetMap}>Lukk</button>
 			</Modal>
 		</>
 	)

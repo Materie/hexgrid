@@ -26,13 +26,14 @@ const Main = styled.main`
 	align-items: stretch;
 `
 
-const initialHexes = new Map<string, Hex>()
+export const initialHexes = new Map<string, Hex>()
 
 initialHexes.set("0,0,0", { x: 0, y: 0, layer: 0 })
 
 export function App() {
 	const [theme, setTheme] = useState("light")
 	const [hexMap, setHexMap] = useState<Map<string, Hex>>(initialHexes)
+	const [selectedHex, setSelectedHex] = useState<Hex | null>(null)
 	const [mapChangeIndex, bumpMapChangeIndex] = useReducer((v) => v + 1, 0)
 	const [saveHandle, setSaveHandle] = useState<FileSystemFileHandle | null>(
 		null,
@@ -55,6 +56,7 @@ export function App() {
 				}
 				hexMap={hexMap}
 				setHexMap={setHexMap}
+				setSelectedHex={setSelectedHex}
 				saveHandle={saveHandle}
 				setSaveHandle={setSaveHandle}
 			/>
@@ -62,6 +64,8 @@ export function App() {
 				<SVGMap
 					hexMap={hexMap}
 					setHexMap={setHexMapAndIncrementIndex}
+					selectedHex={selectedHex}
+					setSelectedHex={setSelectedHex}
 					activeLayer={0}
 					fileHandle={saveHandle}
 					setFileHandle={setSaveHandle}

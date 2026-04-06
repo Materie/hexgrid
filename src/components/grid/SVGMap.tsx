@@ -48,6 +48,8 @@ const GhostHex = styled.polygon`
 interface Props {
 	hexMap: Map<string, Hex>
 	setHexMap: Dispatch<SetStateAction<Map<string, Hex>>>
+	selectedHex: Hex | null
+	setSelectedHex: Dispatch<SetStateAction<Hex | null>>
 	activeLayer: number | null
 	fileHandle: FileSystemFileHandle | null
 	setFileHandle: (handle: FileSystemFileHandle | null) => void
@@ -56,15 +58,16 @@ interface Props {
 export const SVGMap = ({
 	hexMap,
 	setHexMap,
+	selectedHex,
+	setSelectedHex,
 	activeLayer,
 	fileHandle,
 	setFileHandle,
 }: Props) => {
 	const svgRef = useRef<SVGSVGElement>(null)
 	const cameraRef = useRef<SVGGElement>(null)
-	const [debugPoint, setDebugPoint] = useState<Point | null>(null)
+	const [debugPoint, _setDebugPoint] = useState<Point | null>(null)
 	const [worldDebugPoint, setWorldDebugPoint] = useState<Point | null>(null)
-	const [selectedHex, setSelectedHex] = useState<Hex | null>(null)
 	//const [hexMap, setHexMap] = useState<Map<string, Hex>>(initialHexes)
 
 	const [camera, setCamera] = useCamera(svgRef.current)
